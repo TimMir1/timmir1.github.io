@@ -220,16 +220,21 @@ vkImg.src="assets/vk-award.webp";
 // ---- Свой узор на пластине ----
 var texImg=null,texCache=null,texKey="",logoMaskCv=null,plateMaskCv=null,winMaskCv=null,winCache={},logoCache={};
 var TEX_KEY="mira-papa-award-texture-v1";
-function windowPath(g){ // зеркальное окно (без треугольника) в координатах снимка
-  var x0=221,y0=222,x1=729,y1=589,r=82;
-  g.beginPath();g.moveTo(x0+r,y0);g.lineTo(x1-r,y0);g.quadraticCurveTo(x1,y0,x1,y0+r);g.lineTo(x1,y1-r);g.quadraticCurveTo(x1,y1,x1-r,y1);
-  g.lineTo(x0+r,y1);g.quadraticCurveTo(x0,y1,x0,y1-r);g.lineTo(x0,y0+r);g.quadraticCurveTo(x0,y0,x0+r,y0);g.closePath();
+function windowPath(g){ // зеркальное окно (суперэллипс, как у настоящей кнопки) + треугольник
+  var cx=475,cy=405.5,a=254,b=183.5,n=4.5;
+  g.beginPath();
+  for(var i=0;i<=360;i++){
+    var t=i*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+    var x=cx+a*Math.sign(c)*Math.pow(Math.abs(c),2/n),y=cy+b*Math.sign(s)*Math.pow(Math.abs(s),2/n);
+    i?g.lineTo(x,y):g.moveTo(x,y);
+  }
+  g.closePath();
   g.moveTo(424,334);g.lineTo(550,408);g.lineTo(424,482);g.closePath();
 }
 function buildWinMask(){ // окно + чистая полоска металла вокруг окна и треугольника
   winMaskCv=document.createElement("canvas");winMaskCv.width=W;winMaskCv.height=H;
   var g=winMaskCv.getContext("2d");g.fillStyle=g.strokeStyle="#000";
-  windowPath(g);g.fill("evenodd");g.lineWidth=16;g.lineJoin="round";g.stroke();
+  windowPath(g);g.fill("evenodd");g.lineWidth=4;g.lineJoin="round";g.stroke();
 }
 function winFor(plate){
   var k=st.mat;if(winCache[k])return winCache[k];
@@ -306,7 +311,7 @@ function readTexture(file){
   var url=URL.createObjectURL(file),img=new Image();
   img.onload=function(){ // уменьшаем до 1200 px, чтобы сохранить в браузере
     var s=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
-    c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);var cg=c.getContext("2d");cg.fillStyle="#fff";cg.fillRect(0,0,c.width,c.height);cg.drawImage(img,0,0,c.width,c.height);
     URL.revokeObjectURL(url);
     var data=c.toDataURL("image/png");if(data.length>2500000)data=c.toDataURL("image/jpeg",.9);
     $("note").textContent="";setTexture(data,true);
